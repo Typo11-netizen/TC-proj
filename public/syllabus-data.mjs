@@ -1,6 +1,6 @@
 export const SYLLABUS = [
   {
-    id: 'c', name: 'Programming in C', topics: [
+    id: 'c', name: 'Programming', topics: [
       ['c-fundamentals', 'Data types, operators, and expressions'],
       ['c-control-flow', 'Decision-making and loops'],
       ['c-arrays', 'Arrays and strings'],
@@ -19,7 +19,7 @@ export const SYLLABUS = [
     ],
   },
   {
-    id: 'math', name: 'Applied Mathematics-I', topics: [
+    id: 'math', name: 'Applied Maths', topics: [
       ['math-1', 'Matrix Algebra'],
       ['math-2', 'Differential Calculus'],
       ['math-3', 'Integral Calculus'],

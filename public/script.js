@@ -1,12 +1,39 @@
 import { SYLLABUS } from './syllabus-data.mjs';
-import { MODULE_LINKS } from './module-links.mjs';
+
+/* =========================================================
+   SUBJECT_MATERIAL_LINKS  (site owner: edit before deploying)
+   One Google Drive folder/share link per subject, between the quotes.
+   A subject left "" shows "Study Material Link Pending".
+   ========================================================= */
+const SUBJECT_MATERIAL_LINKS = {
+  "Engineering Chemistry": "https://drive.google.com/drive/folders/1JjeAaPolnJeHXqbP4-tOCsKxD6XFK1bV?usp=sharing",
+  "Applied Maths": "https://drive.google.com/drive/folders/1CUTURXputSRdVaey9WIdYY52dwvDaY2i?usp=sharing",
+  "Programming": "https://drive.google.com/drive/folders/1H_vS3o6yXx5oumsb0z0iwezboezSGY4A?usp=sharing",
+  "Basic Electrical Engineering": "https://drive.google.com/drive/folders/1PepezoVdymDCOGKKOGiudivrQLoY9OeB?usp=sharing"
+};
+
+/* =========================================================
+   EXAM_SCHEDULE  (site owner: edit before deploying)
+   End-Semester Exams only. The window is Dec 10 - Dec 21, 2026.
+   Edit each subject's exact date below ("YYYY-MM-DD", inside the window).
+   Every exam covers all modules of its subject.
+   ========================================================= */
+const EXAM_WINDOW_START = '2026-12-10';
+const EXAM_WINDOW_END = '2026-12-21';
+const EXAM_SCHEDULE = [
+  { subject: 'Applied Maths', examTitle: 'End-Semester Exam', date: '2026-12-10' },
+  { subject: 'Programming', examTitle: 'End-Semester Exam', date: '2026-12-14' },
+  { subject: 'Engineering Chemistry', examTitle: 'End-Semester Exam', date: '2026-12-17' },
+  // Exam-only subject: intentionally not in the syllabus, tabs, progress or material links.
+  { subject: 'Technical Communication', examTitle: 'End-Semester Exam', date: '2026-12-18' },
+  { subject: 'Basic Electrical Engineering', examTitle: 'End-Semester Exam', date: '2026-12-21' },
+];
 
 /* =========================================================
    Configuration
    ========================================================= */
 // The shared key stays on the server (netlify/functions/gemini.mjs).
 const API_URL = '/api/gemini';
-const PROGRESS_URL = '/api/syllabus-progress';
 const TIMEOUT_MS = 30000;
 
 const SUBJECTS = SYLLABUS.map(({ name }) => name);
@@ -43,143 +70,109 @@ function fillSelect(select, values, allLabel) {
   values.forEach((v) => select.add(new Option(v, v)));
 }
 
-const allTopics = SYLLABUS.flatMap(({ topics }) => topics);
-const completedTopics = new Set();
-const pendingTopics = new Set();
-let progressLoaded = false;
-let progressLoading = false;
 
-function activeSyllabus() {
-  return SYLLABUS.find(({ name }) => name === $('filterSubject').value);
+const PROGRESS_KEY = 'studydesk.moduleProgress.v1';
+const SUBJECT_KEY = 'studydesk.subject.v1';
+const completedTopics = new Set();
+let activeSubjectId = 'all';
+
+function loadProgress() {
+  try {
+    const saved = JSON.parse(store.get(PROGRESS_KEY));
+    if (Array.isArray(saved)) saved.forEach((id) => completedTopics.add(id));
+  } catch { /* start empty */ }
+  const savedSubject = store.get(SUBJECT_KEY);
+  if (savedSubject === 'all' || SYLLABUS.some(({ id }) => id === savedSubject)) activeSubjectId = savedSubject;
 }
 
+const activeSubjects = () => (activeSubjectId === 'all' ? SYLLABUS : SYLLABUS.filter(({ id }) => id === activeSubjectId));
+
 function updateSyllabusProgress() {
-  const topics = activeSyllabus()?.topics ?? allTopics;
+  const topics = activeSubjects().flatMap((subject) => subject.topics);
   const completed = topics.filter(([id]) => completedTopics.has(id)).length;
   const bar = $('syllabusBar');
   bar.max = topics.length;
-  if (progressLoaded) bar.value = completed;
-  else if (!progressLoading) bar.value = 0;
-  else bar.removeAttribute('value');
-
-  $('syllabusPercent').textContent = progressLoaded ? `${Math.round(completed / topics.length * 100)}%` : '—';
-  $('syllabusCount').textContent = progressLoaded ? `${completed} of ${topics.length} modules complete` : '';
-
-  $('syllabusTopics').querySelectorAll('input').forEach((input) => {
+  bar.value = completed;
+  $('syllabusPercent').textContent = `${Math.round(completed / topics.length * 100)}%`;
+  $('syllabusScope').textContent = activeSubjectId === 'all' ? 'Overall Syllabus Coverage' : activeSubjects()[0].name;
+  $('syllabusCount').textContent = `${completed} of ${topics.length} modules complete`;
+  $('modulesList').querySelectorAll('input').forEach((input) => {
     input.checked = completedTopics.has(input.value);
-    input.disabled = !progressLoaded;
-    input.setAttribute('aria-disabled', String(pendingTopics.has(input.value)));
   });
 }
 
-function renderSyllabus() {
-  const subject = activeSyllabus();
-  $('syllabus').dataset.subject = subject?.id ?? 'all';
-  $('syllabusScope').textContent = subject?.name ?? 'All subjects';
-  $('syllabusHint').textContent = subject
-    ? 'Tick each module as you finish it.'
-    : 'Choose a subject to open its study checklist.';
+function toggleModule(id, complete) {
+  if (complete) completedTopics.add(id);
+  else completedTopics.delete(id);
+  store.set(PROGRESS_KEY, JSON.stringify([...completedTopics]));
+  if (complete) logActivity();
+  updateSyllabusProgress();
+}
 
-  const list = el('ul', subject ? 'syllabus-checklist' : 'syllabus-subjects');
-  if (subject) {
+function renderSubjectTabs() {
+  const tabs = $('subjectTabs');
+  tabs.replaceChildren();
+  [{ id: 'all', name: 'All' }, ...SYLLABUS].forEach(({ id, name }) => {
+    const button = el('button', 'subject-tab', name);
+    button.type = 'button';
+    button.setAttribute('role', 'tab');
+    button.dataset.subject = id;
+    button.setAttribute('aria-selected', String(id === activeSubjectId));
+    button.addEventListener('click', () => setSubject(id));
+    tabs.append(button);
+  });
+}
+
+// Switching subject updates the tabs, progress bar, module list and resource links.
+function setSubject(id) {
+  activeSubjectId = id;
+  store.set(SUBJECT_KEY, id);
+  document.body.dataset.subject = id;
+  $('syllabus').dataset.subject = id;
+  $('workspace').dataset.subject = id;
+  renderSubjectTabs();
+  renderModules();
+  renderDriveButton();
+  const current = lastAccessedModule && findModule(lastAccessedModule.id);
+  if (id !== 'all' && (!current || current.subjectId !== id)) openModule(activeSubjects()[0].topics[0][0]);
+}
+
+function renderModules() {
+  const wrap = el('div', 'module-groups');
+  activeSubjects().forEach((subject) => {
+    const group = el('section', 'module-group');
+    group.dataset.subject = subject.id;
+    group.append(el('h4', 'subject-header', subject.name));
+    const list = el('ul', 'module-list');
     subject.topics.forEach(([id, title]) => {
-      const item = el('li');
-      const label = el('label', 'syllabus-topic');
+      const item = el('li', 'module-item');
+      item.dataset.module = id;
+      const row = el('div', 'module-row');
+      const check = el('label', 'module-check');
       const input = el('input');
       input.type = 'checkbox';
       input.value = id;
-      input.addEventListener('change', () => saveSyllabusTopic(id, input.checked));
-      label.append(input, el('span', '', title));
-      item.append(label);
+      input.setAttribute('aria-label', `Mark ${title} complete`);
+      input.addEventListener('change', () => toggleModule(id, input.checked));
+      check.append(input);
+      const name = el('button', 'module-name', title);
+      name.type = 'button';
+      name.addEventListener('click', () => openModule(id));
+      row.append(check, name);
+      item.append(row);
       list.append(item);
     });
-  } else {
-    SYLLABUS.forEach(({ id, name }) => {
-      const item = el('li');
-      const button = el('button', 'syllabus-subject', name);
-      button.type = 'button';
-      button.dataset.subject = id;
-      button.addEventListener('click', () => {
-        $('filterSubject').value = name;
-        renderSubjectView();
-        $('filterSubject').focus();
-      });
-      item.append(button);
-      list.append(item);
-    });
-  }
-  $('syllabusTopics').replaceChildren(list);
-  updateSyllabusProgress();
-}
-
-async function requestSyllabus(options) {
-  const response = await fetch(PROGRESS_URL, {
-    cache: 'no-store', signal: AbortSignal.timeout(10000), ...options,
+    group.append(list);
+    wrap.append(group);
   });
-  const payload = await response.json().catch(() => null);
-  if (!response.ok || !payload) throw new Error(response.status === 409 ? payload?.error : '');
-  return payload;
-}
-
-async function loadSyllabusProgress() {
-  if (progressLoading || progressLoaded) return;
-  progressLoading = true;
-  $('syllabusRetry').hidden = true;
-  $('syllabusStatus').textContent = 'Loading progress…';
+  $('modulesList').replaceChildren(wrap);
+  $('modulesList').querySelectorAll('.module-item').forEach((item) => {
+    item.classList.toggle('active', item.dataset.module === lastAccessedModule?.id);
+  });
   updateSyllabusProgress();
-  try {
-    const { completed } = await requestSyllabus();
-    if (!Array.isArray(completed)) throw new Error();
-    completed.forEach((id) => completedTopics.add(id));
-    progressLoaded = true;
-    $('syllabusStatus').textContent = 'Progress is saved for this browser.';
-  } catch {
-    $('syllabusStatus').textContent = 'Progress couldn’t load. Check your connection and retry.';
-    $('syllabusRetry').hidden = false;
-  } finally {
-    progressLoading = false;
-    updateSyllabusProgress();
-  }
 }
 
-async function saveSyllabusTopic(id, complete) {
-  if (!progressLoaded || pendingTopics.has(id)) {
-    updateSyllabusProgress();
-    return;
-  }
-
-  const wasComplete = completedTopics.has(id);
-  pendingTopics.add(id);
-  if (complete) completedTopics.add(id);
-  else completedTopics.delete(id);
-  updateSyllabusProgress();
-  $('syllabusStatus').textContent = 'Saving progress…';
-
-  try {
-    const result = await requestSyllabus({
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topicId: id, complete }),
-    });
-    if (result.complete !== complete) throw new Error();
-    if (complete) logActivity();
-    if (pendingTopics.size === 1 && $('syllabusStatus').textContent === 'Saving progress…') {
-      $('syllabusStatus').textContent = 'Progress saved for this browser.';
-    }
-  } catch (error) {
-    if (wasComplete) completedTopics.add(id);
-    else completedTopics.delete(id);
-    $('syllabusStatus').textContent = error.message.startsWith('Allow cookies')
-      ? error.message : 'That change couldn’t be saved. Try ticking the module again.';
-  } finally {
-    pendingTopics.delete(id);
-    updateSyllabusProgress();
-  }
-}
-
-function renderSubjectView() {
-  renderSyllabus();
-}
+function renderSubjectView() { renderModules(); }
 
 /* =========================================================
    Study streak (saved in this browser)
@@ -274,12 +267,9 @@ const NOTES_KEY = 'studydesk.notes.v1.';
 const AUTO_KEY = 'studydesk.autoFlashcards.v1';
 const PHOTOS_KEY = 'studydesk.photos.v1.';
 const MAX_PHOTOS = 12;
-const SPLIT_KEY = 'studydesk.split.v1';
-const MAX_STORED_TEXT = 40000;
-const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
 const MODULES = SYLLABUS.flatMap((subject) =>
-  subject.topics.map(([id, title]) => ({ id, title, subject: subject.name })));
+  subject.topics.map(([id, title]) => ({ id, title, subject: subject.name, subjectId: subject.id })));
 const findModule = (id) => MODULES.find((m) => m.id === id);
 
 function loadLast() {
@@ -291,7 +281,6 @@ function loadLast() {
 
 // lastAccessedModule: { id, title, text }
 let lastAccessedModule = loadLast();
-let localPdf = null; // { id, url } kept in memory only
 
 function setLastAccessed(id) {
   const module = findModule(id);
@@ -300,165 +289,22 @@ function setLastAccessed(id) {
   store.set(LAST_KEY, JSON.stringify(lastAccessedModule));
 }
 
-// Google Drive pages refuse to load inside frames unless they use the preview address.
-function embedUrl(link) {
-  const url = safeUrl(link);
-  if (!url) return '';
-  const file = url.match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/);
-  if (file) return `https://drive.google.com/file/d/${file[1]}/preview`;
-  const folder = url.match(/^https:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]+)/);
-  if (folder) return `https://drive.google.com/embeddedfolderview?id=${folder[1]}#list`;
-  if (/\.pptx?(?:$|[?#])/i.test(new URL(url).pathname + new URL(url).search)) {
-    return `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`;
-  }
-  return url;
-}
-
-function setLink(anchor, href) {
-  const url = safeUrl(href);
-  if (url) { anchor.href = url; anchor.removeAttribute('aria-disabled'); anchor.removeAttribute('tabindex'); }
-  else { anchor.removeAttribute('href'); anchor.setAttribute('aria-disabled', 'true'); anchor.tabIndex = -1; }
-}
-
-function setViewerMsg(text) { $('viewerMsg').textContent = text; }
-
-function renderViewer() {
-  const id = lastAccessedModule?.id;
+// Runs whenever the student picks a module (or at start-up).
+function openModule(id) {
   const module = findModule(id);
-  const viewer = $('viewer');
-  const links = MODULE_LINKS[id] ?? {};
-  setLink($('linkMaterial'), links.material);
-  setLink($('linkPractice'), links.practice);
-  if (!module) { viewer.replaceChildren(el('p', 'empty', 'Choose a module to start.')); return; }
-
-  const text = store.get(TEXT_KEY + id);
-  if (localPdf?.id === id) {
-    const frame = el('iframe');
-    frame.src = localPdf.url;
-    frame.title = `${module.title} (your PDF)`;
-    viewer.replaceChildren(frame);
-  } else if (text) {
-    const box = el('div', 'viewer-text');
-    renderMarkdown(box, text);
-    viewer.replaceChildren(box);
-  } else if (embedUrl(links.material)) {
-    const frame = el('iframe');
-    frame.src = embedUrl(links.material);
-    frame.title = `${module.title} material`;
-    frame.referrerPolicy = 'no-referrer';
-    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms');
-    viewer.replaceChildren(frame);
-    setViewerMsg('If the material does not appear, use “Material ↗” to open it in a new tab.');
-    return;
-  } else {
-    viewer.replaceChildren(el('p', 'empty',
-      'No material for this module yet. Use “Open file” to read your own PDF, PPT or PPTX here.'));
-  }
-  setViewerMsg('');
-}
-
-function fillSubjectSelect() {
-  fillSelect($('workspaceSubject'), SUBJECTS);
-}
-
-// Lists only the modules of the chosen subject.
-function fillModuleSelect(subjectName) {
-  const select = $('moduleSelect');
-  select.replaceChildren();
-  SYLLABUS.find(({ name }) => name === subjectName)?.topics
-    .forEach(([id, title]) => select.add(new Option(title, id)));
-}
-
-// Runs whenever the student switches to a module (dropdown, upload or start-up).
-function openModule(id, { fromUpload = false } = {}) {
-  if (!findModule(id)) return;
+  if (!module) return;
   const changed = lastAccessedModule?.id !== id;
   setLastAccessed(id);
-  const subject = findModule(id).subject;
-  if ($('workspaceSubject').value !== subject) {
-    $('workspaceSubject').value = subject;
-    fillModuleSelect(subject);
+  if (activeSubjectId !== 'all' && module.subjectId !== activeSubjectId) {
+    setSubject(module.subjectId);
+    return;
   }
-  $('moduleSelect').value = id;
-  setViewerMsg('');
-  renderViewer();
+  $('modulesList').querySelectorAll('.module-item').forEach((item) => {
+    item.classList.toggle('active', item.dataset.module === id);
+  });
   renderNotes();
   renderFlashcards();
-  if ((changed || fromUpload) && $('fcAuto').checked && aiReady && !loadDeck(id)) generateFlashcards();
-}
-
-// A .pptx file is a zip archive. Read the slide XML files and keep their text.
-async function inflateRaw(bytes) {
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
-}
-
-async function readPptxText(file) {
-  const buffer = await file.arrayBuffer();
-  const view = new DataView(buffer);
-  const bytes = new Uint8Array(buffer);
-  let end = -1;
-  for (let i = buffer.byteLength - 22; i >= Math.max(0, buffer.byteLength - 66000); i--) {
-    if (view.getUint32(i, true) === 0x06054b50) { end = i; break; }
-  }
-  if (end < 0) throw new Error('Not a valid .pptx file.');
-  const count = view.getUint16(end + 10, true);
-  let pos = view.getUint32(end + 16, true);
-  const decoder = new TextDecoder();
-  const slides = [];
-  for (let n = 0; n < count && pos + 46 <= buffer.byteLength; n++) {
-    if (view.getUint32(pos, true) !== 0x02014b50) break;
-    const method = view.getUint16(pos + 10, true);
-    const size = view.getUint32(pos + 20, true);
-    const nameLength = view.getUint16(pos + 28, true);
-    const extraLength = view.getUint16(pos + 30, true);
-    const commentLength = view.getUint16(pos + 32, true);
-    const offset = view.getUint32(pos + 42, true);
-    const name = decoder.decode(bytes.subarray(pos + 46, pos + 46 + nameLength));
-    pos += 46 + nameLength + extraLength + commentLength;
-    const match = name.match(/^ppt\/slides\/slide(\d+)\.xml$/);
-    if (!match || size > 5_000_000) continue;
-    const start = offset + 30 + view.getUint16(offset + 26, true) + view.getUint16(offset + 28, true);
-    const raw = bytes.subarray(start, start + size);
-    const xml = decoder.decode(method === 8 ? await inflateRaw(raw) : raw);
-    const doc = new DOMParser().parseFromString(xml, 'application/xml');
-    const lines = [...doc.getElementsByTagName('a:p')]
-      .map((p) => [...p.getElementsByTagName('a:t')].map((t) => t.textContent).join('').trim())
-      .filter(Boolean);
-    slides.push({ number: Number(match[1]), lines });
-  }
-  return slides.sort((x, y) => x.number - y.number)
-    .map(({ number, lines }) => `### Slide ${number}\n${lines.map((l) => `- ${l.replace(/`/g, "'")}`).join('\n')}`)
-    .join('\n\n');
-}
-
-async function handleFile(file) {
-  const id = lastAccessedModule?.id;
-  if (!file || !id) return;
-  const name = file.name.toLowerCase();
-  const kind = name.endsWith('.pdf') ? 'pdf' : name.endsWith('.pptx') ? 'pptx' : name.endsWith('.ppt') ? 'ppt' : '';
-  if (!kind) { setViewerMsg('Choose a PDF, PPT or PPTX file.'); return; }
-  if (file.size > MAX_FILE_BYTES) { setViewerMsg('That file is over 25 MB. Choose a smaller one.'); return; }
-
-  if (localPdf?.id === id) { URL.revokeObjectURL(localPdf.url); localPdf = null; }
-  let message;
-  if (kind === 'pdf') {
-    localPdf = { id, url: URL.createObjectURL(file) };
-    store.remove(TEXT_KEY + id);
-    message = 'PDF opened for this visit only. Flashcards use the module name, since PDF text can’t be read here. A .pptx file gives the AI its real text.';
-  } else if (kind === 'pptx') {
-    let text = '';
-    try { text = (await readPptxText(file)).slice(0, MAX_STORED_TEXT); } catch { /* handled below */ }
-    if (!text) { setViewerMsg('Couldn’t read any text from that PPTX. Try exporting it as a PDF.'); return; }
-    message = store.set(TEXT_KEY + id, text)
-      ? 'Slide text saved in this browser.' : 'Opened, but this browser blocked saving it.';
-  } else {
-    store.remove(TEXT_KEY + id);
-    message = 'Old .ppt files can’t be previewed here. Save the file as .pptx or PDF to read it in the viewer.';
-  }
-  openModule(id, { fromUpload: true });
-  setViewerMsg(message);
-  logActivity();
+  if (changed && $('fcAuto').checked && aiReady && !loadDeck(id)) generateFlashcards();
 }
 
 /* =========================================================
@@ -557,7 +403,7 @@ function rateCard(mastered) {
   logActivity();
   const allMastered = fc.cards.every((c) => fc.status[c.id] === 'mastered');
   // Mastering every card completes the module in the progress tracker.
-  if (allMastered && !completedTopics.has(fc.id)) saveSyllabusTopic(fc.id, true);
+  if (allMastered && !completedTopics.has(fc.id)) toggleModule(fc.id, true);
   if (fc.index < fc.cards.length - 1) fc.index += 1;
   fc.flipped = false;
   renderFlashcards({ keep: true });
@@ -753,57 +599,6 @@ async function addPhotos(files) {
   }
   renderPhotos();
   $('photoMsg').textContent = problem || (added ? `Added ${added} photo${added > 1 ? 's' : ''}, compressed to save space.` : '');
-}
-
-/* =========================================================
-   Split-screen layout
-   ========================================================= */
-let split = 0.5;
-
-function setSplit(value, { save = true } = {}) {
-  split = Math.min(0.8, Math.max(0.2, value));
-  $('wsPanes').style.setProperty('--split', String(split));
-  $('divider').setAttribute('aria-valuenow', String(Math.round(split * 100)));
-  if (save) store.set(SPLIT_KEY, String(split));
-}
-
-function initSplit() {
-  const saved = Number(store.get(SPLIT_KEY));
-  setSplit(saved >= 0.2 && saved <= 0.8 ? saved : 0.5, { save: false });
-  const divider = $('divider');
-  divider.addEventListener('pointerdown', (event) => {
-    divider.setPointerCapture(event.pointerId);
-    divider.classList.add('dragging');
-  });
-  divider.addEventListener('pointermove', (event) => {
-    if (!divider.hasPointerCapture(event.pointerId)) return;
-    const rect = $('wsPanes').getBoundingClientRect();
-    setSplit((event.clientX - rect.left) / (rect.width - 12), { save: false });
-  });
-  const stop = (event) => {
-    if (divider.hasPointerCapture(event.pointerId)) divider.releasePointerCapture(event.pointerId);
-    divider.classList.remove('dragging');
-    store.set(SPLIT_KEY, String(split));
-  };
-  divider.addEventListener('pointerup', stop);
-  divider.addEventListener('pointercancel', stop);
-  divider.addEventListener('keydown', (event) => {
-    const step = { ArrowLeft: -0.05, ArrowRight: 0.05 }[event.key];
-    if (step) { event.preventDefault(); setSplit(split + step); }
-    else if (event.key === 'Home') { event.preventDefault(); setSplit(0.2); }
-    else if (event.key === 'End') { event.preventDefault(); setSplit(0.8); }
-  });
-  $('splitLeft').addEventListener('click', () => setSplit(0.8));
-  $('splitRight').addEventListener('click', () => setSplit(0.2));
-  $('splitReset').addEventListener('click', () => setSplit(0.5));
-
-  const showPane = (pane) => {
-    $('workspace').dataset.mobile = pane;
-    $('mtMaterial').setAttribute('aria-pressed', String(pane === 'material'));
-    $('mtTools').setAttribute('aria-pressed', String(pane === 'tools'));
-  };
-  $('mtMaterial').addEventListener('click', () => showPane('material'));
-  $('mtTools').addEventListener('click', () => showPane('tools'));
 }
 
 /* =========================================================
@@ -1056,7 +851,7 @@ function appendMath(parent, source) {
   if (globalThis.katex && formula.length <= 5000) {
     try {
       globalThis.katex.render(formula, node, {
-        displayMode, output: 'mathml', trust: false, maxExpand: 200, maxSize: 16,
+        displayMode, trust: false, maxExpand: 200, maxSize: 16,
       });
     } catch {
       node.textContent = formula;
@@ -1137,6 +932,20 @@ function renderMarkdown(container, markdown) {
 function addMessage(node) {
   const log = $('chatLog');
   log.append(node);
+  // Typeset any remaining $...$ / $$...$$ left in the new message.
+  if (typeof globalThis.renderMathInElement === 'function') {
+    try {
+      globalThis.renderMathInElement(node, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '\\[', right: '\\]', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false },
+        ],
+        throwOnError: false,
+      });
+    } catch { /* leave text as is */ }
+  }
   // Show the start of long replies instead of jumping to the end.
   log.scrollTop += node.getBoundingClientRect().top - log.getBoundingClientRect().top - 12;
 }
@@ -1313,28 +1122,14 @@ function addChips(container, labels, onClick) {
 }
 
 function init() {
-  fillSelect($('filterSubject'), SUBJECTS, 'All subjects');
-  $('filterSubject').addEventListener('change', renderSubjectView);
-  $('syllabusRetry').addEventListener('click', loadSyllabusProgress);
-  window.addEventListener('online', loadSyllabusProgress);
   $('nextSemBtn').addEventListener('click', () => $('semDialog').showModal());
   $('semClose').addEventListener('click', () => $('semDialog').close());
-  renderSubjectView();
-  loadSyllabusProgress();
-
-  fillSubjectSelect();
-  fillModuleSelect(SUBJECTS[0]);
-  $('workspaceSubject').addEventListener('change', () => {
-    fillModuleSelect($('workspaceSubject').value);
-    openModule($('moduleSelect').value);
-  });
-  $('moduleSelect').addEventListener('change', () => openModule($('moduleSelect').value));
-  $('openFileBtn').addEventListener('click', () => $('fileInput').click());
-  $('fileInput').addEventListener('change', () => {
-    const [file] = $('fileInput').files;
-    $('fileInput').value = '';
-    handleFile(file);
-  });
+  loadProgress();
+  document.body.dataset.subject = activeSubjectId;
+  $('syllabus').dataset.subject = activeSubjectId;
+  $('workspace').dataset.subject = activeSubjectId;
+  renderSubjectTabs();
+  renderModules();
   $('fcAuto').checked = store.get(AUTO_KEY) === '1';
   $('fcAuto').addEventListener('change', () => {
     store.set(AUTO_KEY, $('fcAuto').checked ? '1' : '0');
@@ -1357,9 +1152,10 @@ function init() {
   });
   $('photoClose').addEventListener('click', () => $('photoDialog').close());
   document.addEventListener('keydown', flashcardKeys);
-  initSplit();
   renderStreak();
-  openModule(lastAccessedModule?.id ?? MODULES[0].id);
+  const startModule = findModule(lastAccessedModule?.id) && (activeSubjectId === 'all' || findModule(lastAccessedModule.id).subjectId === activeSubjectId)
+    ? lastAccessedModule.id : activeSubjects()[0].topics[0][0];
+  openModule(startModule);
 
   store.remove('studydesk.geminiKey'); // clear keys saved by the earlier version
 
@@ -1375,7 +1171,7 @@ function init() {
     });
   });
 
-  addBotMessage('Hi! Ask a Semester 1 syllabus question or paste a PYQ. If the live AI is unavailable, I answer from built-in samples.');
+  addBotMessage('Hi! Ask a Semester 1 syllabus question or paste a question. If the live AI is unavailable, I answer from built-in samples.');
   addChips($('suggestions'),
     ['Explain pointers in C', 'What is hardness of water?', 'State Kirchhoff’s laws', 'Cayley–Hamilton theorem', 'Show an integral with α and β'], ask);
   $('chatForm').addEventListener('submit', (event) => { event.preventDefault(); ask($('chatInput').value); });
@@ -1416,3 +1212,66 @@ function init() {
 }
 
 init();
+
+/* =========================================================
+   Study material button and exam reminders
+   ========================================================= */
+const SUBJECT_COLORS = {
+  'Applied Maths': '#7C3AED', 'Programming': '#EC4899',
+  'Engineering Chemistry': '#EF4444', 'Basic Electrical Engineering': '#4F46E5',
+  'Technical Communication': '#10B981',
+};
+
+function renderDriveButton() {
+  const slot = $('driveSlot');
+  const subjects = activeSubjectId === 'all' ? SYLLABUS : SYLLABUS.filter(({ id }) => id === activeSubjectId);
+  const linked = subjects.filter(({ name }) => safeUrl(SUBJECT_MATERIAL_LINKS[name]));
+  if (!linked.length) {
+    const node = el('button', 'btn drive-btn', 'Study Material Link Pending');
+    node.type = 'button';
+    node.disabled = true;
+    slot.replaceChildren(node);
+    return;
+  }
+  slot.replaceChildren(...linked.map(({ name }) => {
+    const node = el('a', 'btn drive-btn', subjects.length === 1 ? 'Open Study Material (Drive)' : `Open ${name} Material (Drive)`);
+    node.href = safeUrl(SUBJECT_MATERIAL_LINKS[name]);
+    node.target = '_blank';
+    node.rel = 'noopener noreferrer';
+    return node;
+  }));
+}
+
+const parseDay = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const startOfToday = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const daysUntil = (iso) => Math.round((parseDay(iso) - startOfToday()) / 86400000);
+
+function renderExams() {
+  const list = el('ul', 'exam-list');
+  [...EXAM_SCHEDULE].sort((x, y) => x.date.localeCompare(y.date)).forEach((exam) => {
+    const days = daysUntil(exam.date);
+    const item = el('li', 'exam-row');
+    const color = SUBJECT_COLORS[exam.subject] ?? '#4F46E5';
+    item.style.borderLeftColor = color;
+    const badge = el('span', 'exam-badge', exam.subject);
+    badge.style.background = color;
+    const info = el('div', 'exam-info');
+    info.append(el('p', 'exam-title', 'End-Semester Exam'));
+    info.append(el('p', 'muted', parseDay(exam.date).toLocaleDateString(undefined,
+      { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })));
+    const tag = el('span', 'all-modules-tag', 'All Modules');
+    const pill = days < 0 ? el('span', 'days-pill past', 'Completed')
+      : el('span', `days-pill ${days <= 7 ? 'soon' : 'upcoming'}`,
+        days === 0 ? 'Today' : days === 1 ? '1 day left' : `${days} days left`);
+    item.append(badge, info, tag, pill);
+    list.append(item);
+  });
+  $('examList').replaceChildren(list);
+  const start = daysUntil(EXAM_WINDOW_START);
+  const end = daysUntil(EXAM_WINDOW_END);
+  $('examCountdown').textContent = end < 0 ? 'Completed' : start > 0 ? `${start} day${start === 1 ? '' : 's'} to go`
+    : 'In progress';
+}
+
+renderDriveButton();
+renderExams();

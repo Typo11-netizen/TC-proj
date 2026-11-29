@@ -1,8 +1,8 @@
 // Bump this version whenever you want to discard old cached files.
-const CACHE = 'studydesk-v11';
+const CACHE = 'studydesk-v19';
 const SHELL = [
-  './', './index.html', './style.css', './script.js', './manifest.json',
-  './syllabus-data.mjs', './module-links.mjs', './vendor/katex.min.js', './vendor/Roboto-Black.ttf', './vendor/STIXTwoMath-Regular.woff2',
+  './', './index.html', './style.css', './background.jpg', './script.js', './manifest.json',
+  './syllabus-data.mjs', './vendor/katex.min.js', './vendor/Roboto-Black.ttf', './vendor/STIXTwoMath-Regular.woff2',
 ];
 const NETWORK_WAIT_MS = 3000;
 
