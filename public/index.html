@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>StudyDesk · B.Tech Sem 1</title>
-  <meta name="description" content="Semester 1 notes, PYQs, an AI doubt solver and auto-quiz generator.">
+  <meta name="description" content="Semester 1 notes, an AI doubt solver and auto-quiz generator.">
   <meta name="theme-color" content="#4f46e5">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,6 +12,10 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADABAMAAACg8nE0AAAAMFBMVEX////+/v79/f38/f38/PynqrFNUmEmLT4TGi0SGi0QGCsQFyoPFyoIECQCCh8ACBzzf5kKAAADZ0lEQVR42u3bz0/TYBgH8Kf1NdEDhI3tgDAY20BCgBAyjByMoeuiHvQgINxNBhjFA4rDEwaTEdQjIcIfoEKN8YRmL11NPGg2p3AgJmvHxIvJ5lgUIwdpPQAqyraWHyefXpc+n73tt23ybcpEYH83FhBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQ+E8AVUzon6LKCcPA0jWbqHe+PH+qPNtvJNt/qu063h+eb9IxXvnYdnjg0Em7sRVoRVMzl75flOP5xsfFY1fHL08yGYMrAOCDJP5wZE2w2HMd/JC33R9PSTyAYUC01AVJujjw+bEzG6FGm6+PBJISaZVrjQOQeuEqmybpqtuxJ9sSatTa/aw7JhEuGrLvYAUAmqzwkSm+s2YoLHL/Rmelc9W3SBk+kjNtJOcZ1CjDU/B2tfRH5rYGSvnqKbmyLAAfoblDQPKERKPmpiAsv++5OP3lN6F86LDdjAvAKzRfykjemKeppSFI4g5/wWag1JC3fTCeklw2mv8qITqupNRGoMaV2WI7qG/dA4FAUiKtIRn2BvgVqOrhMMCS75VvPTq6dtUHgCYr7tQU31ndWF7qW6Ss543eGxXRe0PTIgxPoS9jq5gEPjKr+0arG1gPFADoic5OHzhpGQBAXMRHJgIIIIAAAggggAACCCCAAAIIIIAAAnsPOIyMcewAUPgiveMZPmoYYDJtNKOPYHiNNmtFBktBdmHYFKMsF83kG+/8Qcn5o2dZo61j+cJEwJoUSWvu/tVSJ5GO4vHYvN0owNpGT98YtCZD5EQo1/iXHWZ/wf3sr0my96asR6Y9FYMWIeRa277INDeKktfhLwyybthRMetwhIXeEtOyAPw278lYjopeU0vfn7W/4ebX6Xy9MrpqWhaAj2w924yHUq+pZih8j4NdVcsu9fnB0U9/B2ojOrfkuw5ut90161IfWSceVMVEwm027q4yiVywjMXuODnYg3KcdasTzV1+a1IklQAA5jop0WEeWZso9ui5DPV9h5N+114xGBegr6HedgS8Dn9h8EAl7GG9b+bCQm+pOQ0A4K08cy5PdIyvYP3NVtvqWGP52sxQeK5J914GANCUb/UsJOqfNhXBvgAA6pId1CW7kV0Y/NgKAQQQQAABBBBAAAEEEEAAAQQQQAABBIxsPwGZ9CWdEk+BFwAAAABJRU5ErkJggg==">
   <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADABAMAAACg8nE0AAAAMFBMVEX////+/v79/f38/f38/PynqrFNUmEmLT4TGi0SGi0QGCsQFyoPFyoIECQCCh8ACBzzf5kKAAADZ0lEQVR42u3bz0/TYBgH8Kf1NdEDhI3tgDAY20BCgBAyjByMoeuiHvQgINxNBhjFA4rDEwaTEdQjIcIfoEKN8YRmL11NPGg2p3AgJmvHxIvJ5lgUIwdpPQAqyraWHyefXpc+n73tt23ybcpEYH83FhBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQ+E8AVUzon6LKCcPA0jWbqHe+PH+qPNtvJNt/qu063h+eb9IxXvnYdnjg0Em7sRVoRVMzl75flOP5xsfFY1fHL08yGYMrAOCDJP5wZE2w2HMd/JC33R9PSTyAYUC01AVJujjw+bEzG6FGm6+PBJISaZVrjQOQeuEqmybpqtuxJ9sSatTa/aw7JhEuGrLvYAUAmqzwkSm+s2YoLHL/Rmelc9W3SBk+kjNtJOcZ1CjDU/B2tfRH5rYGSvnqKbmyLAAfoblDQPKERKPmpiAsv++5OP3lN6F86LDdjAvAKzRfykjemKeppSFI4g5/wWag1JC3fTCeklw2mv8qITqupNRGoMaV2WI7qG/dA4FAUiKtIRn2BvgVqOrhMMCS75VvPTq6dtUHgCYr7tQU31ndWF7qW6Ss543eGxXRe0PTIgxPoS9jq5gEPjKr+0arG1gPFADoic5OHzhpGQBAXMRHJgIIIIAAAggggAACCCCAAAIIIIAAAnsPOIyMcewAUPgiveMZPmoYYDJtNKOPYHiNNmtFBktBdmHYFKMsF83kG+/8Qcn5o2dZo61j+cJEwJoUSWvu/tVSJ5GO4vHYvN0owNpGT98YtCZD5EQo1/iXHWZ/wf3sr0my96asR6Y9FYMWIeRa277INDeKktfhLwyybthRMetwhIXeEtOyAPw278lYjopeU0vfn7W/4ebX6Xy9MrpqWhaAj2w924yHUq+pZih8j4NdVcsu9fnB0U9/B2ojOrfkuw5ut90161IfWSceVMVEwm027q4yiVywjMXuODnYg3KcdasTzV1+a1IklQAA5jop0WEeWZso9ui5DPV9h5N+114xGBegr6HedgS8Dn9h8EAl7GG9b+bCQm+pOQ0A4K08cy5PdIyvYP3NVtvqWGP52sxQeK5J914GANCUb/UsJOqfNhXBvgAA6pId1CW7kV0Y/NgKAQQQQAABBBBAAAEEEEAAAQQQQAABBIxsPwGZ9CWdEk+BFwAAAABJRU5ErkJggg==">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -19,7 +23,6 @@
     <div class="brand">
       <div>
         <h1>StudyDesk</h1>
-        <p>Your very own study tracker through college</p>
       </div>
     </div>
 
@@ -35,10 +38,7 @@
   <div class="top-cell">
   <section id="syllabus" class="syllabus" aria-labelledby="syllabusTitle">
     <div class="syllabus-head">
-      <div>
-        <p class="syllabus-kicker">Semester 01 · Study tracker</p>
-        <h3 id="syllabusTitle">Syllabus progress</h3>
-      </div>
+      <h3 id="syllabusTitle">Syllabus progress</h3>
       <div class="syllabus-head-right">
         <div id="streak" class="streak" tabindex="0" aria-describedby="streakTip">
           <svg class="streak-flame" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2c.6 3.2-1.2 4.9-2.7 6.7C7.8 10.5 6 12.4 6 15.2 6 18.6 8.6 22 12 22s6-3.1 6-6.6c0-2.2-1-3.9-2.2-5.2-.2 1.2-.8 2.1-1.8 2.6.4-3.5-.7-7.4-2-10.8z"/></svg>
@@ -46,67 +46,39 @@
           <span id="streakTip" class="streak-tip" role="tooltip">Longest streak: 0 days</span>
           <div id="streakDots" class="streak-dots" role="img" aria-label="Study days this week"></div>
         </div>
-        <span id="syllabusPercent" class="syllabus-percent" aria-hidden="true">—</span>
+        <span id="syllabusPercent" class="syllabus-percent" aria-hidden="true">0%</span>
       </div>
     </div>
-    <label class="syllabus-pick">Subject
-      <select id="filterSubject"></select>
-    </label>
-    <progress id="syllabusBar" class="syllabus-bar" aria-labelledby="syllabusTitle syllabusScope"></progress>
+    <progress id="syllabusBar" class="syllabus-bar" value="0" max="1" aria-labelledby="syllabusTitle syllabusScope"></progress>
     <div class="syllabus-meta">
-      <span id="syllabusScope">All subjects</span>
+      <span id="syllabusScope"></span>
       <span id="syllabusCount" role="status"></span>
-    </div>
-    <p id="syllabusHint" class="syllabus-hint"></p>
-    <div id="syllabusTopics"></div>
-    <div class="syllabus-status">
-      <p id="syllabusStatus" role="status">Loading progress…</p>
-      <button id="syllabusRetry" class="btn btn-small" type="button" hidden>Retry</button>
     </div>
   </section>
   </div>
 
-  <div class="mobile-toggle" id="mobileToggle" role="group" aria-label="Choose pane">
-    <button id="mtMaterial" class="mt-btn" type="button" aria-pressed="true">Material</button>
-    <button id="mtTools" class="mt-btn" type="button" aria-pressed="false">Study Tools</button>
-  </div>
-
-  <main class="workspace" id="workspace" data-mobile="material">
-    <div class="ws-bar">
-      <h2>Study workspace</h2>
-      <div class="ws-split-btns" role="group" aria-label="Pane layout">
-        <button id="splitLeft" class="btn btn-small" type="button">◀ Expand left</button>
-        <button id="splitReset" class="btn btn-small" type="button">Reset 50/50</button>
-        <button id="splitRight" class="btn btn-small" type="button">Expand right ▶</button>
-      </div>
+  <section class="card exam-card" aria-labelledby="examTitleHead">
+    <div class="exam-head">
+      <h3 id="examTitleHead" class="cell-title">Exam Reminders</h3>
+      <span class="window-badge">End-Sem Exam Window: Dec 10 – Dec 21, 2026 · <strong id="examCountdown"></strong></span>
     </div>
+    <div id="examList"></div>
+  </section>
 
-    <div class="ws-panes" id="wsPanes">
-      <!-- Left pane: material viewer -->
-      <section class="card pane pane-material" id="paneMaterial" aria-label="Material viewer">
-        <div class="viewer-bar">
-          <label>Subject
-            <select id="workspaceSubject"></select>
-          </label>
-          <label>Module
-            <select id="moduleSelect"></select>
-          </label>
-          <div class="viewer-actions">
-            <button id="openFileBtn" class="btn btn-small" type="button">Open file</button>
-            <input id="fileInput" type="file" accept=".pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>
-            <a id="linkMaterial" class="btn btn-small" target="_blank" rel="noopener noreferrer">Material ↗</a>
-            <a id="linkPractice" class="btn btn-small" target="_blank" rel="noopener noreferrer">PYQs &amp; Practice ↗</a>
-          </div>
-        </div>
-        <p id="viewerMsg" class="form-msg" role="status"></p>
-        <div id="viewer" class="viewer"></div>
-      </section>
+  <main class="workspace" id="workspace">
+    <div class="ws-bar">
+      <h2 class="ws-title">Study workspace</h2>
+      <div id="driveSlot"></div>
+    </div>
+    <div id="subjectTabs" class="subject-tabs" role="tablist" aria-label="Choose subject"></div>
 
-      <div id="divider" class="divider" role="separator" aria-orientation="vertical" aria-label="Resize panes"
-           aria-valuemin="20" aria-valuemax="80" aria-valuenow="50" tabindex="0"></div>
+    <section class="card cell cell-modules" aria-labelledby="modulesTitle">
+      <h3 id="modulesTitle" class="cell-title">Modules</h3>
+      <p class="muted">Tick a module when you finish it. Select a module name to open its notes and flashcards.</p>
+      <div id="modulesList"></div>
+    </section>
 
-      <!-- Right pane: study tools -->
-      <section class="card pane pane-tools" id="paneTools" aria-label="Study tools">
+    <section class="card cell pane-tools" id="paneTools" aria-label="Study tools">
         <div class="tabs" role="tablist">
           <button class="tab" id="tabChat" role="tab" type="button" aria-selected="true" aria-controls="panelChat">Gemini Tutor</button>
           <button class="tab" id="tabFlash" role="tab" type="button" aria-selected="false" aria-controls="panelFlash" tabindex="-1">Flashcards</button>
@@ -119,7 +91,7 @@
         <div id="suggestions" class="chips"></div>
         <form id="chatForm" class="composer">
           <label for="chatInput" class="sr-only">Your question</label>
-          <textarea id="chatInput" rows="2" maxlength="6000" placeholder="Ask a syllabus question or paste a PYQ…"></textarea>
+          <textarea id="chatInput" rows="2" maxlength="6000" placeholder="Ask a syllabus question or paste a question…"></textarea>
           <button id="sendBtn" class="btn btn-primary" type="submit">Ask</button>
         </form>
         <p class="muted hint">Enter to send · Shift + Enter for a new line · Verify AI answers with your textbook.</p>
@@ -141,8 +113,8 @@
 
       <div id="panelQuiz" class="panel" role="tabpanel" aria-labelledby="tabQuiz" hidden>
         <form id="quizForm" class="quiz-form">
-          <label for="quizTopic" class="sr-only">Quiz topic</label>
-          <input id="quizTopic" type="text" maxlength="200" required placeholder="Topic, e.g. Pointers in C">
+          <label for="quizTopic" class="sr-only">Quiz module</label>
+          <input id="quizTopic" type="text" maxlength="200" required placeholder="Module, e.g. Pointers and dynamic memory">
           <button id="quizBtn" class="btn btn-primary" type="submit">Generate Quiz</button>
         </form>
         <div id="topicChips" class="chips"></div>
@@ -168,12 +140,11 @@
           <p id="notesSaved" class="muted hint" role="status"></p>
         </div>
       </section>
-    </div>
   </main>
 
   <div class="next-sem">
     <button id="nextSemBtn" class="next-sem-btn" type="button">
-      <span>Access Semester 2 content</span><span aria-hidden="true">→</span>
+      <span>Access Semester 2 Content</span><span aria-hidden="true">→</span>
     </button>
   </div>
   <dialog id="photoDialog" class="photo-dialog" aria-label="Photo">
@@ -181,9 +152,9 @@
     <button id="photoClose" class="btn btn-small" type="button">Close</button>
   </dialog>
   <dialog id="semDialog" class="sem-dialog" aria-labelledby="semTitle">
-    <h2 id="semTitle">Not accessible yet</h2>
-    <p>Semester 2 content is not accessible till next semester.</p>
-    <button id="semClose" class="btn btn-primary" type="button">OK</button>
+    <h2 id="semTitle">Semester 2</h2>
+    <p>Not accessible till next semester</p>
+    <button id="semClose" class="btn btn-primary" type="button">Close</button>
   </dialog>
 
   <footer class="footer">
@@ -191,7 +162,8 @@
   </footer>
 
   <noscript><p class="footer">Please enable JavaScript to use StudyDesk.</p></noscript>
-  <script src="vendor/katex.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" defer></script>
   <script src="script.js" type="module"></script>
 </body>
 </html>

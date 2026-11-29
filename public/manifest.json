@@ -2,7 +2,7 @@
   "id": "./",
   "name": "StudyDesk: B.Tech Semester 1",
   "short_name": "StudyDesk",
-  "description": "Semester 1 notes, PYQs, AI doubt solver and auto-quiz generator.",
+  "description": "Semester 1 notes, AI doubt solver and auto-quiz generator.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
