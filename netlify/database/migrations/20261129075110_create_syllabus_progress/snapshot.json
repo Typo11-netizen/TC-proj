@@ -1,0 +1,54 @@
+{
+  "version": "8",
+  "dialect": "postgres",
+  "id": "1cde5ffe-0e66-4555-9ad6-da240cafdba8",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "ddl": [
+    {
+      "isRlsEnabled": false,
+      "name": "syllabus_progress",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "browser_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "syllabus_progress"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "topic_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "syllabus_progress"
+    },
+    {
+      "columns": [
+        "browser_id",
+        "topic_id"
+      ],
+      "nameExplicit": false,
+      "name": "syllabus_progress_pkey",
+      "entityType": "pks",
+      "schema": "public",
+      "table": "syllabus_progress"
+    }
+  ],
+  "renames": []
+}

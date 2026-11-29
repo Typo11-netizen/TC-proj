@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>StudyDesk · B.Tech Sem 1</title>
   <meta name="description" content="Semester 1 notes, PYQs, an AI doubt solver and auto-quiz generator.">
-  <meta name="theme-color" content="#f8fafc">
+  <meta name="theme-color" content="#4f46e5">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="StudyDesk">
@@ -17,10 +17,9 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="logo" aria-hidden="true">S</span>
       <div>
         <h1>StudyDesk</h1>
-        <p>B.Tech CSE · Semester 1</p>
+        <p>Your very own study tracker through college</p>
       </div>
     </div>
 
@@ -33,60 +32,89 @@
     </div>
   </header>
 
-  <main class="layout">
-    <!-- Left panel: repository -->
-    <section class="card" aria-labelledby="repoTitle">
-      <div class="card-head">
-        <div>
-          <h2 id="repoTitle">Material &amp; PYQ Repository</h2>
-          <p class="muted" id="resultCount"></p>
+  <div class="top-cell">
+  <section id="syllabus" class="syllabus" aria-labelledby="syllabusTitle">
+    <div class="syllabus-head">
+      <div>
+        <p class="syllabus-kicker">Semester 01 · Study tracker</p>
+        <h3 id="syllabusTitle">Syllabus progress</h3>
+      </div>
+      <div class="syllabus-head-right">
+        <div id="streak" class="streak" tabindex="0" aria-describedby="streakTip">
+          <svg class="streak-flame" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2c.6 3.2-1.2 4.9-2.7 6.7C7.8 10.5 6 12.4 6 15.2 6 18.6 8.6 22 12 22s6-3.1 6-6.6c0-2.2-1-3.9-2.2-5.2-.2 1.2-.8 2.1-1.8 2.6.4-3.5-.7-7.4-2-10.8z"/></svg>
+          <span id="streakCount" class="streak-count">0 Day Streak</span>
+          <span id="streakTip" class="streak-tip" role="tooltip">Longest streak: 0 days</span>
+          <div id="streakDots" class="streak-dots" role="img" aria-label="Study days this week"></div>
         </div>
+        <span id="syllabusPercent" class="syllabus-percent" aria-hidden="true">—</span>
       </div>
+    </div>
+    <label class="syllabus-pick">Subject
+      <select id="filterSubject"></select>
+    </label>
+    <progress id="syllabusBar" class="syllabus-bar" aria-labelledby="syllabusTitle syllabusScope"></progress>
+    <div class="syllabus-meta">
+      <span id="syllabusScope">All subjects</span>
+      <span id="syllabusCount" role="status"></span>
+    </div>
+    <p id="syllabusHint" class="syllabus-hint"></p>
+    <div id="syllabusTopics"></div>
+    <div class="syllabus-status">
+      <p id="syllabusStatus" role="status">Loading progress…</p>
+      <button id="syllabusRetry" class="btn btn-small" type="button" hidden>Retry</button>
+    </div>
+  </section>
+  </div>
 
-      <div class="filters">
-        <label>Subject
-          <select id="filterSubject"></select>
-        </label>
-        <label>Resource type
-          <select id="filterType"></select>
-        </label>
+  <div class="mobile-toggle" id="mobileToggle" role="group" aria-label="Choose pane">
+    <button id="mtMaterial" class="mt-btn" type="button" aria-pressed="true">Material</button>
+    <button id="mtTools" class="mt-btn" type="button" aria-pressed="false">Study Tools</button>
+  </div>
+
+  <main class="workspace" id="workspace" data-mobile="material">
+    <div class="ws-bar">
+      <h2>Study workspace</h2>
+      <div class="ws-split-btns" role="group" aria-label="Pane layout">
+        <button id="splitLeft" class="btn btn-small" type="button">◀ Expand left</button>
+        <button id="splitReset" class="btn btn-small" type="button">Reset 50/50</button>
+        <button id="splitRight" class="btn btn-small" type="button">Expand right ▶</button>
       </div>
+    </div>
 
-      <details id="uploadBox" class="upload">
-        <summary>+ Upload Material</summary>
-        <form id="uploadForm">
-          <label class="full">Title
-            <input id="upTitle" type="text" maxlength="120" required placeholder="e.g. Unit 2: Pointers and Arrays">
-          </label>
+    <div class="ws-panes" id="wsPanes">
+      <!-- Left pane: material viewer -->
+      <section class="card pane pane-material" id="paneMaterial" aria-label="Material viewer">
+        <div class="viewer-bar">
           <label>Subject
-            <select id="upSubject" required></select>
+            <select id="workspaceSubject"></select>
           </label>
-          <label>Resource type
-            <select id="upType" required></select>
+          <label>Module
+            <select id="moduleSelect"></select>
           </label>
-          <label class="full">External link (Google Drive / PDF URL)
-            <input id="upLink" type="url" required placeholder="https://drive.google.com/...">
-          </label>
-          <p id="uploadMsg" class="form-msg full" role="alert"></p>
-          <div class="full form-actions">
-            <button class="btn btn-primary" type="submit" id="uploadSubmit">Add material</button>
-            <button class="btn" type="button" id="uploadCancel">Cancel</button>
+          <div class="viewer-actions">
+            <button id="openFileBtn" class="btn btn-small" type="button">Open file</button>
+            <input id="fileInput" type="file" accept=".pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>
+            <a id="linkMaterial" class="btn btn-small" target="_blank" rel="noopener noreferrer">Material ↗</a>
+            <a id="linkPractice" class="btn btn-small" target="_blank" rel="noopener noreferrer">PYQs &amp; Practice ↗</a>
           </div>
-          <p class="muted full">Saved in this browser only.</p>
-        </form>
-      </details>
+        </div>
+        <p id="viewerMsg" class="form-msg" role="status"></p>
+        <div id="viewer" class="viewer"></div>
+      </section>
 
-      <ul id="resourceList" class="resource-list"></ul>
-    </section>
+      <div id="divider" class="divider" role="separator" aria-orientation="vertical" aria-label="Resize panes"
+           aria-valuemin="20" aria-valuemax="80" aria-valuenow="50" tabindex="0"></div>
 
-    <!-- Right panel: AI -->
-    <section class="card ai-card" aria-label="AI study tools">
-      <div class="tabs" role="tablist">
-        <button class="tab" id="tabChat" role="tab" type="button" aria-selected="true" aria-controls="panelChat">AI Doubt Solver</button>
-        <button class="tab" id="tabQuiz" role="tab" type="button" aria-selected="false" aria-controls="panelQuiz" tabindex="-1">Auto-Quiz Generator</button>
-      </div>
+      <!-- Right pane: study tools -->
+      <section class="card pane pane-tools" id="paneTools" aria-label="Study tools">
+        <div class="tabs" role="tablist">
+          <button class="tab" id="tabChat" role="tab" type="button" aria-selected="true" aria-controls="panelChat">Gemini Tutor</button>
+          <button class="tab" id="tabFlash" role="tab" type="button" aria-selected="false" aria-controls="panelFlash" tabindex="-1">Flashcards</button>
+          <button class="tab" id="tabQuiz" role="tab" type="button" aria-selected="false" aria-controls="panelQuiz" tabindex="-1">Quiz</button>
+          <button class="tab" id="tabNotes" role="tab" type="button" aria-selected="false" aria-controls="panelNotes" tabindex="-1">Quick Notes</button>
+        </div>
 
-      <div id="panelChat" class="panel" role="tabpanel" aria-labelledby="tabChat">
+        <div id="panelChat" class="panel" role="tabpanel" aria-labelledby="tabChat">
         <div id="chatLog" class="chat-log" aria-live="polite"></div>
         <div id="suggestions" class="chips"></div>
         <form id="chatForm" class="composer">
@@ -96,6 +124,20 @@
         </form>
         <p class="muted hint">Enter to send · Shift + Enter for a new line · Verify AI answers with your textbook.</p>
       </div>
+
+
+        <div id="panelFlash" class="panel" role="tabpanel" aria-labelledby="tabFlash" hidden>
+          <div class="fc-banner">
+            <div>
+              <p class="fc-kicker">Last accessed module</p>
+              <p id="fcTitle" class="fc-title"></p>
+            </div>
+            <button id="fcGenerate" class="btn btn-primary" type="button"></button>
+          </div>
+          <label class="fc-auto"><input id="fcAuto" type="checkbox"> Auto-generate when I open a new module</label>
+          <p id="fcMsg" class="notice" role="status" hidden></p>
+          <div id="fcDeck" class="fc-deck"></div>
+        </div>
 
       <div id="panelQuiz" class="panel" role="tabpanel" aria-labelledby="tabQuiz" hidden>
         <form id="quizForm" class="quiz-form">
@@ -113,14 +155,43 @@
           <p class="empty">Enter a topic to generate a multiple-choice quiz.</p>
         </div>
       </div>
-    </section>
+
+        <div id="panelNotes" class="panel" role="tabpanel" aria-labelledby="tabNotes" hidden>
+          <label for="notesInput">Notes for <strong id="notesTitle"></strong></label>
+          <textarea id="notesInput" class="notes-input" maxlength="20000" placeholder="Jot down formulas, doubts and reminders. Saved in this browser."></textarea>
+          <div class="notes-photos-bar">
+            <button id="photoBtn" class="btn btn-small" type="button">+ Add photos</button>
+            <input id="photoInput" type="file" accept="image/*" multiple hidden>
+            <span id="photoMsg" class="muted" role="status"></span>
+          </div>
+          <div id="photoGrid" class="photo-grid"></div>
+          <p id="notesSaved" class="muted hint" role="status"></p>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <div class="next-sem">
+    <button id="nextSemBtn" class="next-sem-btn" type="button">
+      <span>Access Semester 2 content</span><span aria-hidden="true">→</span>
+    </button>
+  </div>
+  <dialog id="photoDialog" class="photo-dialog" aria-label="Photo">
+    <img id="photoFull" alt="Note photo">
+    <button id="photoClose" class="btn btn-small" type="button">Close</button>
+  </dialog>
+  <dialog id="semDialog" class="sem-dialog" aria-labelledby="semTitle">
+    <h2 id="semTitle">Not accessible yet</h2>
+    <p>Semester 2 content is not accessible till next semester.</p>
+    <button id="semClose" class="btn btn-primary" type="button">OK</button>
+  </dialog>
 
   <footer class="footer">
     Student prototype inspired by Smart India Hackathon concepts SIH26075 (LMS) and SIH26101 (AI quiz).
   </footer>
 
   <noscript><p class="footer">Please enable JavaScript to use StudyDesk.</p></noscript>
-  <script src="script.js"></script>
+  <script src="vendor/katex.min.js" defer></script>
+  <script src="script.js" type="module"></script>
 </body>
 </html>

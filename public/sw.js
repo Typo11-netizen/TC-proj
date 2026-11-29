@@ -1,6 +1,9 @@
 // Bump this version whenever you want to discard old cached files.
-const CACHE = 'studydesk-v2';
-const SHELL = ['./', './index.html', './style.css', './script.js', './manifest.json'];
+const CACHE = 'studydesk-v11';
+const SHELL = [
+  './', './index.html', './style.css', './script.js', './manifest.json',
+  './syllabus-data.mjs', './module-links.mjs', './vendor/katex.min.js', './vendor/Roboto-Black.ttf', './vendor/STIXTwoMath-Regular.woff2',
+];
 const NETWORK_WAIT_MS = 3000;
 
 self.addEventListener('install', (event) => {
