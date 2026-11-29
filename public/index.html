@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>StudyDesk · B.Tech Sem 1</title>
+  <meta name="description" content="Semester 1 notes, PYQs, an AI doubt solver and auto-quiz generator.">
+  <meta name="theme-color" content="#f8fafc">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="StudyDesk">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADABAMAAACg8nE0AAAAMFBMVEX////+/v79/f38/f38/PynqrFNUmEmLT4TGi0SGi0QGCsQFyoPFyoIECQCCh8ACBzzf5kKAAADZ0lEQVR42u3bz0/TYBgH8Kf1NdEDhI3tgDAY20BCgBAyjByMoeuiHvQgINxNBhjFA4rDEwaTEdQjIcIfoEKN8YRmL11NPGg2p3AgJmvHxIvJ5lgUIwdpPQAqyraWHyefXpc+n73tt23ybcpEYH83FhBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQ+E8AVUzon6LKCcPA0jWbqHe+PH+qPNtvJNt/qu063h+eb9IxXvnYdnjg0Em7sRVoRVMzl75flOP5xsfFY1fHL08yGYMrAOCDJP5wZE2w2HMd/JC33R9PSTyAYUC01AVJujjw+bEzG6FGm6+PBJISaZVrjQOQeuEqmybpqtuxJ9sSatTa/aw7JhEuGrLvYAUAmqzwkSm+s2YoLHL/Rmelc9W3SBk+kjNtJOcZ1CjDU/B2tfRH5rYGSvnqKbmyLAAfoblDQPKERKPmpiAsv++5OP3lN6F86LDdjAvAKzRfykjemKeppSFI4g5/wWag1JC3fTCeklw2mv8qITqupNRGoMaV2WI7qG/dA4FAUiKtIRn2BvgVqOrhMMCS75VvPTq6dtUHgCYr7tQU31ndWF7qW6Ss543eGxXRe0PTIgxPoS9jq5gEPjKr+0arG1gPFADoic5OHzhpGQBAXMRHJgIIIIAAAggggAACCCCAAAIIIIAAAnsPOIyMcewAUPgiveMZPmoYYDJtNKOPYHiNNmtFBktBdmHYFKMsF83kG+/8Qcn5o2dZo61j+cJEwJoUSWvu/tVSJ5GO4vHYvN0owNpGT98YtCZD5EQo1/iXHWZ/wf3sr0my96asR6Y9FYMWIeRa277INDeKktfhLwyybthRMetwhIXeEtOyAPw278lYjopeU0vfn7W/4ebX6Xy9MrpqWhaAj2w924yHUq+pZih8j4NdVcsu9fnB0U9/B2ojOrfkuw5ut90161IfWSceVMVEwm027q4yiVywjMXuODnYg3KcdasTzV1+a1IklQAA5jop0WEeWZso9ui5DPV9h5N+114xGBegr6HedgS8Dn9h8EAl7GG9b+bCQm+pOQ0A4K08cy5PdIyvYP3NVtvqWGP52sxQeK5J914GANCUb/UsJOqfNhXBvgAA6pId1CW7kV0Y/NgKAQQQQAABBBBAAAEEEEAAAQQQQAABBIxsPwGZ9CWdEk+BFwAAAABJRU5ErkJggg==">
+  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADABAMAAACg8nE0AAAAMFBMVEX////+/v79/f38/f38/PynqrFNUmEmLT4TGi0SGi0QGCsQFyoPFyoIECQCCh8ACBzzf5kKAAADZ0lEQVR42u3bz0/TYBgH8Kf1NdEDhI3tgDAY20BCgBAyjByMoeuiHvQgINxNBhjFA4rDEwaTEdQjIcIfoEKN8YRmL11NPGg2p3AgJmvHxIvJ5lgUIwdpPQAqyraWHyefXpc+n73tt23ybcpEYH83FhBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQ+E8AVUzon6LKCcPA0jWbqHe+PH+qPNtvJNt/qu063h+eb9IxXvnYdnjg0Em7sRVoRVMzl75flOP5xsfFY1fHL08yGYMrAOCDJP5wZE2w2HMd/JC33R9PSTyAYUC01AVJujjw+bEzG6FGm6+PBJISaZVrjQOQeuEqmybpqtuxJ9sSatTa/aw7JhEuGrLvYAUAmqzwkSm+s2YoLHL/Rmelc9W3SBk+kjNtJOcZ1CjDU/B2tfRH5rYGSvnqKbmyLAAfoblDQPKERKPmpiAsv++5OP3lN6F86LDdjAvAKzRfykjemKeppSFI4g5/wWag1JC3fTCeklw2mv8qITqupNRGoMaV2WI7qG/dA4FAUiKtIRn2BvgVqOrhMMCS75VvPTq6dtUHgCYr7tQU31ndWF7qW6Ss543eGxXRe0PTIgxPoS9jq5gEPjKr+0arG1gPFADoic5OHzhpGQBAXMRHJgIIIIAAAggggAACCCCAAAIIIIAAAnsPOIyMcewAUPgiveMZPmoYYDJtNKOPYHiNNmtFBktBdmHYFKMsF83kG+/8Qcn5o2dZo61j+cJEwJoUSWvu/tVSJ5GO4vHYvN0owNpGT98YtCZD5EQo1/iXHWZ/wf3sr0my96asR6Y9FYMWIeRa277INDeKktfhLwyybthRMetwhIXeEtOyAPw278lYjopeU0vfn7W/4ebX6Xy9MrpqWhaAj2w924yHUq+pZih8j4NdVcsu9fnB0U9/B2ojOrfkuw5ut90161IfWSceVMVEwm027q4yiVywjMXuODnYg3KcdasTzV1+a1IklQAA5jop0WEeWZso9ui5DPV9h5N+114xGBegr6HedgS8Dn9h8EAl7GG9b+bCQm+pOQ0A4K08cy5PdIyvYP3NVtvqWGP52sxQeK5J914GANCUb/UsJOqfNhXBvgAA6pId1CW7kV0Y/NgKAQQQQAABBBBAAAEEEEAAAQQQQAABBIxsPwGZ9CWdEk+BFwAAAABJRU5ErkJggg==">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">S</span>
+      <div>
+        <h1>StudyDesk</h1>
+        <p>B.Tech CSE · Semester 1</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="installBtn" class="btn" type="button" hidden>Install app</button>
+      <div id="status" class="status" data-state="demo" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="statusText">Demo Mode</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left panel: repository -->
+    <section class="card" aria-labelledby="repoTitle">
+      <div class="card-head">
+        <div>
+          <h2 id="repoTitle">Material &amp; PYQ Repository</h2>
+          <p class="muted" id="resultCount"></p>
+        </div>
+      </div>
+
+      <div class="filters">
+        <label>Subject
+          <select id="filterSubject"></select>
+        </label>
+        <label>Resource type
+          <select id="filterType"></select>
+        </label>
+      </div>
+
+      <details id="uploadBox" class="upload">
+        <summary>+ Upload Material</summary>
+        <form id="uploadForm">
+          <label class="full">Title
+            <input id="upTitle" type="text" maxlength="120" required placeholder="e.g. Unit 2: Pointers and Arrays">
+          </label>
+          <label>Subject
+            <select id="upSubject" required></select>
+          </label>
+          <label>Resource type
+            <select id="upType" required></select>
+          </label>
+          <label class="full">External link (Google Drive / PDF URL)
+            <input id="upLink" type="url" required placeholder="https://drive.google.com/...">
+          </label>
+          <p id="uploadMsg" class="form-msg full" role="alert"></p>
+          <div class="full form-actions">
+            <button class="btn btn-primary" type="submit" id="uploadSubmit">Add material</button>
+            <button class="btn" type="button" id="uploadCancel">Cancel</button>
+          </div>
+          <p class="muted full">Saved in this browser only.</p>
+        </form>
+      </details>
+
+      <ul id="resourceList" class="resource-list"></ul>
+    </section>
+
+    <!-- Right panel: AI -->
+    <section class="card ai-card" aria-label="AI study tools">
+      <div class="tabs" role="tablist">
+        <button class="tab" id="tabChat" role="tab" type="button" aria-selected="true" aria-controls="panelChat">AI Doubt Solver</button>
+        <button class="tab" id="tabQuiz" role="tab" type="button" aria-selected="false" aria-controls="panelQuiz" tabindex="-1">Auto-Quiz Generator</button>
+      </div>
+
+      <div id="panelChat" class="panel" role="tabpanel" aria-labelledby="tabChat">
+        <div id="chatLog" class="chat-log" aria-live="polite"></div>
+        <div id="suggestions" class="chips"></div>
+        <form id="chatForm" class="composer">
+          <label for="chatInput" class="sr-only">Your question</label>
+          <textarea id="chatInput" rows="2" maxlength="6000" placeholder="Ask a syllabus question or paste a PYQ…"></textarea>
+          <button id="sendBtn" class="btn btn-primary" type="submit">Ask</button>
+        </form>
+        <p class="muted hint">Enter to send · Shift + Enter for a new line · Verify AI answers with your textbook.</p>
+      </div>
+
+      <div id="panelQuiz" class="panel" role="tabpanel" aria-labelledby="tabQuiz" hidden>
+        <form id="quizForm" class="quiz-form">
+          <label for="quizTopic" class="sr-only">Quiz topic</label>
+          <input id="quizTopic" type="text" maxlength="200" required placeholder="Topic, e.g. Pointers in C">
+          <button id="quizBtn" class="btn btn-primary" type="submit">Generate Quiz</button>
+        </form>
+        <div id="topicChips" class="chips"></div>
+        <p id="quizNotice" class="notice" role="status" hidden></p>
+        <div id="scoreBar" class="score-bar" hidden>
+          <span id="scoreText" aria-live="polite"></span>
+          <button id="retryBtn" class="btn" type="button">Retake</button>
+        </div>
+        <div id="quizArea">
+          <p class="empty">Enter a topic to generate a multiple-choice quiz.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Student prototype inspired by Smart India Hackathon concepts SIH26075 (LMS) and SIH26101 (AI quiz).
+  </footer>
+
+  <noscript><p class="footer">Please enable JavaScript to use StudyDesk.</p></noscript>
+  <script src="script.js"></script>
+</body>
+</html>
